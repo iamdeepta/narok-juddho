@@ -1,0 +1,28 @@
+name: Assemble index.wasm
+
+on:
+  push:
+    paths:
+      - 'index.wasm.part-*'
+      - '.github/workflows/assemble-wasm.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble index.wasm from parts
+        run: |
+          ls -l index.wasm.part-*
+          cat index.wasm.part-aa index.wasm.part-ab > index.wasm
+          ls -l index.wasm
+      - name: Commit assembled wasm
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add index.wasm
+          git commit -m "Assemble index.wasm from parts [skip ci]" || echo "nothing to commit"
+          git push
